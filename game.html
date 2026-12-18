@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Millionaire Life</title>
+<style>
+:root{--gold:#f5c451;--bg:#0b0d13;--panel:#151a25;--muted:#9ba6b8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#20283a,#0b0d13 55%);color:#f5f7fb;font:16px Arial,sans-serif}
+header{padding:24px 18px;text-align:center;border-bottom:1px solid #30394a}h1{margin:0;color:var(--gold);letter-spacing:2px}header p{color:var(--muted);margin:8px 0 0}
+main{max-width:1050px;margin:20px auto;padding:0 14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:15px}
+.panel{background:linear-gradient(145deg,#1a2130,#111620);border:1px solid #30394a;border-radius:16px;padding:18px;box-shadow:0 12px 30px #0005}
+.money{font-size:34px;color:var(--gold);font-weight:bold;margin:8px 0}.muted{color:var(--muted);font-size:13px}
+button{border:0;border-radius:10px;padding:12px 15px;background:var(--gold);color:#17130a;font-weight:bold;cursor:pointer;margin:5px 4px 5px 0}button:disabled{opacity:.35;cursor:not-allowed}.big{width:100%;padding:20px;font-size:20px;background:linear-gradient(90deg,#f5c451,#ffdf87)}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #30394a;padding:12px 0}.item:first-of-type{border-top:0}.item b{display:block;margin-bottom:4px}.tag{color:var(--gold);white-space:nowrap}
+nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}nav button{background:#252f40;color:#e8edf7}nav button.active{background:var(--gold);color:#17130a}
+section[hidden]{display:none}.stat{display:flex;justify-content:space-between;margin:9px 0}.notice{color:#8ee0ad;min-height:20px}
+</style></head>
+<body>
+<header><h1>✦ MILLIONAIRE LIFE ✦</h1><p>Построй свою империю с нуля</p><nav><button class="active" data-tab="home">Главная</button><button data-tab="business">Бизнес</button><button data-tab="property">Недвижимость</button><button data-tab="garage">Гараж</button><button data-tab="phone">Технологии</button></nav></header>
+<main>
+<section class="panel" style="grid-column:1/-1">
+<div class="muted">ТВОЁ СОСТОЯНИЕ</div><div class="money" id="cash">$0</div>
+<div class="stat"><span>Пассивный доход</span><b id="income">$0 / сек</b></div><div class="stat"><span>Сила клика</span><b id="power">$1</b></div><div class="stat"><span>Капитал</span><b id="worth">$0</b></div>
+<button class="big" id="earn">ЗАРАБОТАТЬ +$1</button><div class="notice" id="notice"></div>
+</section>
+<section class="panel" id="home"><h2>Путь к богатству</h2><p class="muted">Нажимай, зарабатывай и вкладывай деньги в активы. Доход начисляется автоматически.</p><div class="stat"><span>Уровень инвестора</span><b id="level">Новичок</b></div><button id="upgrade">Улучшить клик — $50</button><button id="save">Сохранить игру</button><button id="reset">Сбросить прогресс</button></section>
+<section class="panel" id="business" hidden><h2>Бизнес-империя</h2><div id="businesses"></div></section>
+<section class="panel" id="property" hidden><h2>Недвижимость</h2><div id="properties"></div></section>
+<section class="panel" id="garage" hidden><h2>Гараж и номера</h2><div id="cars"></div><div class="item"><div><b>Кастомный номер</b><span class="muted">Выбери стиль номера для коллекции</span></div><select id="plate"><option>777 AAA</option><option>001 VIP</option><option>999 GOLD</option><option>М001ММ</option></select></div><div class="item"><div><b>Неоновая подсветка</b><span class="muted">Подсветка номера</span></div><button id="neon">Купить — $2 500</button></div></section>
+<section class="panel" id="phone" hidden><h2>Технологии</h2><div id="phones"></div></section>
+</main>
+<script>
+const fmt=n=>'$'+Math.floor(n).toLocaleString('en-US');
+let s={cash:0,power:1,income:0,worth:0,owned:[],plate:'777 AAA',neon:false,last:Date.now()};
+const businesses=[['Кофейня',500,8],['Автомойка',3500,45],['Ресторан',18000,220],['IT-стартап',95000,1400],['Банк',600000,9500]];
+const properties=[['Студия',12000,0],['Квартира в центре',85000,0],['Загородный дом',450000,0],['Пентхаус',2200000,0],['Особняк',12000000,0]];
+const cars=[['Спортивное купе',65000],['Люксовый седан',180000],['Суперкар',950000],['Гиперкар',4500000]];
+const phones=[['Флагманский смартфон',1800],['Премиум смартфон',4500],['Коллекционный смартфон',15000]];
+function load(){try{let x=JSON.parse(localStorage.getItem('ml-save'));if(x)s={...s,...x}}catch(e){}let away=Math.min(28800,Math.max(0,(Date.now()-s.last)/1000));s.cash+=away*s.income;s.last=Date.now()}
+function save(){s.last=Date.now();localStorage.setItem('ml-save',JSON.stringify(s));msg('Прогресс сохранён!')}
+function msg(t){document.getElementById('notice').textContent=t}
+function buy(list,i,type){let [name,cost,inc]=list[i];if(s.cash<cost)return msg('Недостаточно денег!');s.cash-=cost;s.owned.push(type+i);if(type==='b'){s.income+=inc;s.worth+=cost}else if(type==='p'){s.worth+=cost}else if(type==='c'||type==='t'){s.worth+=cost}render();save();msg(name+' приобретено!')}
+function rows(id,list,type){document.getElementById(id).innerHTML=list.map((v,i)=>{let own=s.owned.includes(type+i);return `<div class="item"><div><b>${v[0]}</b><span class="muted">${type==='b'?'Доход: '+fmt(v[2])+'/сек':type==='p'?'Твой актив': 'Предмет коллекции'}</span></div><div><span class="tag">${own?'Куплено':fmt(v[1])}</span><br><button ${own?'disabled':''} onclick="buy(${type==='b'?'businesses':type==='p'?'properties':type==='c'?'cars':'phones'},${i},'${type}')">${own?'Есть':'Купить'}</button></div></div>`}).join('')}
+function render(){document.getElementById('cash').textContent=fmt(s.cash);document.getElementById('income').textContent=fmt(s.income)+' / сек';document.getElementById('power').textContent=fmt(s.power);document.getElementById('worth').textContent=fmt(s.cash+s.worth);document.getElementById('earn').textContent='ЗАРАБОТАТЬ +'+fmt(s.power);document.getElementById('upgrade').textContent='Улучшить клик — '+fmt(50*s.power);document.getElementById('level').textContent=s.worth>1000000?'Миллионер':s.worth>100000?'Инвестор':'Новичок';rows('businesses',businesses,'b');rows('properties',properties,'p');rows('cars',cars,'c');rows('phones',phones,'t');document.getElementById('plate').value=s.plate}
+document.getElementById('earn').onclick=()=>{s.cash+=s.power;render()};
+document.getElementById('upgrade').onclick=()=>{let c=50*s.power;if(s.cash<c)return msg('Недостаточно денег!');s.cash-=c;s.power*=2;render();save()};
+document.getElementById('save').onclick=save;
+document.getElementById('reset').onclick=()=>{if(confirm('Точно начать заново?')){localStorage.removeItem('ml-save');location.reload()}};
+document.getElementById('plate').onchange=e=>{s.plate=e.target.value;save();msg('Номер выбран: '+s.plate)};
+document.getElementById('neon').onclick=()=>{if(s.neon)return msg('Неон уже установлен!');if(s.cash<2500)return msg('Недостаточно денег!');s.cash-=2500;s.neon=true;s.worth+=2500;document.getElementById('neon').textContent='Неон установлен';save();render()};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('main section').forEach(x=>x.hidden=x.id!==b.dataset.tab&&x.id!=='');});
+load();render();setInterval(()=>{s.cash+=s.income;render()},1000);window.addEventListener('beforeunload',save);
+</script></body></html>
